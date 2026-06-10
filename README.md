@@ -7,13 +7,24 @@ math, Perlin noise, PNG writer, bitmap font, **every block texture** and the
 **multiplayer protocol (raw TCP sockets)** are all written in code here. No
 asset files whatsoever.
 
-## Building
+## Building (this is the **macOS** branch)
 
 ```sh
-sudo apt install libglfw3-dev    # Debian/Ubuntu (any GLFW 3.x)
+brew install glfw
 make -j                          # or: cmake -B build && cmake --build build
 ./mc
 ```
+
+Targets macOS 10.9+ (Intel or Apple Silicon). macOS deprecated OpenGL in
+10.14 but still ships GL 4.1 core, which covers the 3.3 core profile this
+project uses; the required `GLFW_OPENGL_FORWARD_COMPAT` hint is set. The
+socket layer uses `SO_NOSIGPIPE` here instead of Linux's `MSG_NOSIGNAL` --
+that and the Homebrew-aware Makefile are the only differences from the
+`linux` branch, and the network protocol is identical, so macOS and Linux
+players can join the same world.
+
+Note: this branch is maintained by patch from the Linux tree; it compiles
+cleanly there, but has not been smoke-tested on actual macOS hardware.
 
 ## Features
 
@@ -168,4 +179,4 @@ make -j                          # or: cmake -B build && cmake --build build
 - Grass block sides use a pre-tinted texture instead of a tint overlay pass
 - Multiplayer trusts clients (no anti-cheat/reach validation) and has no
   encryption — suitable for playing with a friend, like early MC
-- Linux/POSIX sockets only for the network layer
+- POSIX sockets only for the network layer (Linux/macOS/BSD; no native Windows)

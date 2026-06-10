@@ -11,6 +11,12 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+// macOS has no MSG_NOSIGNAL; SIGPIPE is suppressed per-socket with
+// SO_NOSIGPIPE in TcpStream::adopt() instead.
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+
 void ByteWriter::f32(float v) {
     uint32_t bits;
     std::memcpy(&bits, &v, 4);
@@ -64,6 +70,9 @@ void TcpStream::adopt(int newFd) {
     setNonBlocking(fd);
     int one = 1;
     setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+#ifdef SO_NOSIGPIPE
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+#endif
 }
 
 void TcpStream::closeFd() {
